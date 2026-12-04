@@ -166,22 +166,16 @@ export async function parseJUnitReport(
 		if (suite.testsuite) {
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			suite.testsuite.forEach((nestedSuite: any) => {
-				const nestedSuiteName = nestedSuite.$.name || suiteName;
+				const nestedSuiteName = nestedSuite.$?.name || suiteName;
 				parseTestSuite(nestedSuite, nestedSuiteName);
 			});
 		}
 	};
 
-	if (result.testsuites?.testsuite) {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		result.testsuites.testsuite.forEach((suite: any) => {
-			const suiteName = suite.$.name;
-			parseTestSuite(suite, suiteName);
-		});
+	if (result.testsuites) {
+		parseTestSuite(result.testsuites, result.testsuites.$?.name || "");
 	} else if (result.testsuite) {
-		const suite = result.testsuite;
-		const suiteName = suite.$.name;
-		parseTestSuite(suite, suiteName);
+		parseTestSuite(result.testsuite, result.testsuite.$?.name || "");
 	} else {
 		if (options.log) console.warn("No test suites found in the provided file.");
 	}

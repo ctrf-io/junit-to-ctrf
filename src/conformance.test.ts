@@ -124,6 +124,37 @@ describe("converter identity", () => {
 });
 
 describe("JUnit diagnostic and extension regressions", () => {
+	it.each([
+		["testsuites", ""],
+		["testsuite", ""],
+		["testsuites", "testsuite"],
+	])("reads cases in attribute-free %s/%s containers", async (root, nested) => {
+		const directory = await fs.mkdtemp(path.join(os.tmpdir(), "junit-root-"));
+		try {
+			const file = path.join(directory, "input.xml");
+			const cases =
+				'<testcase name="passes" time="0.01"/><testcase name="fails" time="0.02"><failure message="expected"/></testcase>';
+			await fs.writeFile(
+				file,
+				`<${root}>${nested ? `<${nested}>${cases}</${nested}>` : cases}</${root}>`,
+			);
+			const report = await convertJUnitToCTRFReport(file);
+			expect(report?.results.summary).toMatchObject({
+				tests: 2,
+				passed: 1,
+				failed: 1,
+			});
+			expect(
+				report?.results.tests.map(({ name, status }) => ({ name, status })),
+			).toEqual([
+				{ name: "passes", status: "passed" },
+				{ name: "fails", status: "failed" },
+			]);
+			expect(() => validateStrict(report)).not.toThrow();
+		} finally {
+			await fs.rm(directory, { recursive: true, force: true });
+		}
+	});
 	it.each(["failure", "error"])(
 		"preserves plain text and attributed %s bodies",
 		async (tag) => {
