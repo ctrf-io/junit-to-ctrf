@@ -6,8 +6,18 @@ import {
 } from "./identity.js";
 import fs from "fs-extra";
 import { CURRENT_SPEC_VERSION, getSchema, validateStrict } from "ctrf";
-import type { CTRFReport, Test, Tool, RetryAttempt } from "ctrf";
-import type { JUnitTestCase, JUnitRetryAttempt } from "../types/junit.js";
+import type {
+	CTRFReport,
+	Test,
+	Tool,
+	RetryAttempt,
+	AssertionFailure,
+} from "ctrf";
+import type {
+	JUnitTestCase,
+	JUnitRetryAttempt,
+	JUnitFailure,
+} from "../types/junit.js";
 import { readJUnitReportsFromGlob } from "./read.js";
 import path from "node:path";
 
@@ -176,6 +186,20 @@ function convertOutputToArray(
 		.filter((line) => line && line.length > 0) as string[];
 }
 
+function addAssertionFailures(
+	target: Test | RetryAttempt,
+	failures?: JUnitFailure[],
+) {
+	if (!failures) return;
+	const assertions: AssertionFailure[] = [];
+	for (const failure of failures) {
+		const message = sanitizeString(failure.message);
+		const trace = sanitizeString(failure.trace);
+		if (message || trace) assertions.push({ message, trace });
+	}
+	if (assertions.length) target.assertionFailures = assertions;
+}
+
 /**
  * Convert JUnit retry attempts to CTRF retry attempts
  * @param retryAttempts - Array of JUnit retry attempts
@@ -195,6 +219,7 @@ function convertRetryAttempts(
 			trace: sanitizeString(attempt.trace),
 		};
 
+		addAssertionFailures(retryAttempt, attempt.failures);
 		const stdout = convertOutputToArray(attempt.systemOut);
 		const stderr = convertOutputToArray(attempt.systemErr);
 
@@ -239,6 +264,7 @@ function processTestWithRetries(testCase: JUnitTestCase): {
 	}
 	if (reruns.length > 0) {
 		const original: JUnitRetryAttempt = {
+			failures: testCase.failures,
 			message: testCase.failureMessage ?? testCase.errorMessage,
 			trace: testCase.failureTrace ?? testCase.errorTrace,
 			systemOut: testCase.systemOut,
@@ -324,6 +350,14 @@ function convertToCTRFTest(
 		suite: suiteAsArray.length > 0 ? suiteAsArray : undefined,
 	};
 
+	if (test.status === "failed") {
+		addAssertionFailures(
+			test,
+			testInfo.finalAttempt
+				? testInfo.finalAttempt.failures
+				: testCase.failures,
+		);
+	}
 	if (testInfo.retryCount > 0) {
 		test.retries = testInfo.retryCount;
 		test.retryAttempts = testInfo.retryAttempts;

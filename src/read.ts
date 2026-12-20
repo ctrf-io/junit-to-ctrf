@@ -22,6 +22,11 @@ function parseRetryAttempts(elements: any[]): JUnitRetryAttempt[] {
 		const systemErr = textContent(element["system-err"]?.[0]);
 
 		return {
+			failures:
+				element["#name"] === "flakyFailure" ||
+				element["#name"] === "rerunFailure"
+					? [{ message, trace }]
+					: undefined,
 			message,
 			type,
 			trace,
@@ -144,6 +149,12 @@ export async function parseJUnitReport(
 					file,
 					lineno,
 					hasFailure,
+					failures: testCase.failure?.map(
+						(failure: { $?: { message?: string }; _?: string }) => ({
+							message: failure.$?.message,
+							trace: textContent(failure),
+						}),
+					),
 					failureTrace,
 					failureMessage,
 					failureType,
