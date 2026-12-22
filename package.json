@@ -1,6 +1,6 @@
 {
 	"name": "junit-to-ctrf",
-	"version": "0.2.1",
+	"version": "0.2.2",
 	"description": "Convert JUnit XML reports to CTRF JSON",
 	"type": "module",
 	"main": "dist/index.js",
