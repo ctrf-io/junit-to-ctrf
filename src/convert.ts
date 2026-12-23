@@ -286,9 +286,10 @@ function convertToCTRFTest(
 		}
 	}
 
-	const testName = useSuiteName
-		? `${sanitizeString(testCase.suite)}: ${sanitizeString(testCase.name)}`
-		: sanitizeString(testCase.name);
+	const testName =
+		useSuiteName && suite !== undefined
+			? `${suite}: ${sanitizeString(testCase.name)}`
+			: sanitizeString(testCase.name);
 
 	const line = testCase.lineno ? parseInt(testCase.lineno, 10) : undefined;
 

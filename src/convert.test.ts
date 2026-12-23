@@ -177,6 +177,21 @@ describe("createCTRFReport", () => {
 		);
 	});
 
+	it.each(["", " "])(
+		"should use only the test name when the suite name is %j",
+		(suite) => {
+			const report = createCTRFReport(
+				[{ ...mockTestCases[0], suite, name: "adds numbers" }],
+				undefined,
+				undefined,
+				true,
+			);
+
+			expect(report.results.tests[0].name).toBe("adds numbers");
+			expect(report.results.tests[0].suite).toBeUndefined();
+		},
+	);
+
 	it("should handle test cases with missing optional fields", () => {
 		const minimalTestCases: JUnitTestCase[] = [
 			{
