@@ -382,14 +382,15 @@ describe("sanitizeString", () => {
 			);
 		});
 
-		it("should preserve Unicode characters (except emojis/surrogates)", () => {
+		it("should preserve Unicode characters", () => {
 			expect(sanitizeString("café naïve résumé 测试")).toBe(
 				"café naïve résumé 测试",
 			);
 		});
 
-		it("should replace emoji characters (which use surrogates)", () => {
-			expect(sanitizeString("hello 🎉 world")).toBe("hello �� world");
+		it("should preserve characters that use surrogate pairs", () => {
+			expect(sanitizeString("hello 🎉 world")).toBe("hello 🎉 world");
+			expect(sanitizeString("👩‍💻 𠮷野家 𝒳")).toBe("👩‍💻 𠮷野家 𝒳");
 		});
 	});
 
@@ -473,8 +474,14 @@ describe("sanitizeString", () => {
 		});
 
 		it("should handle multiple isolated surrogates", () => {
-			// \uD800\uDC00 forms valid char, then both get replaced + \uDFFF gets replaced = 3 replacements
-			expect(sanitizeString("test\uD800\uDC00\uDFFFend")).toBe("test���end");
+			expect(sanitizeString("test\uDFFF\uD800end")).toBe("test\uFFFD\uFFFDend");
+		});
+
+		it("should only replace the isolated surrogate next to a pair", () => {
+			// \uD800\uDC00 forms a valid character
+			expect(sanitizeString("test\uD800\uDC00\uDFFFend")).toBe(
+				"test\uD800\uDC00\uFFFDend",
+			);
 		});
 	});
 
@@ -528,9 +535,9 @@ describe("sanitizeString", () => {
 			expect(sanitizeString("\uFEFF")).toBeUndefined();
 		});
 
-		it("should handle string with only surrogates", () => {
+		it("should handle string with only isolated surrogates", () => {
 			// Surrogates get replaced with replacement chars, not removed
-			expect(sanitizeString("\uD800\uDFFF")).toBe("��");
+			expect(sanitizeString("\uDFFF\uD800")).toBe("��");
 		});
 
 		it("should preserve single valid character", () => {
