@@ -144,7 +144,7 @@ export function sanitizeString(str?: string): string | undefined {
 	// eslint-disable-next-line no-control-regex
 	s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ");
 	// Replace isolated surrogate halves with replacement char
-	s = s.replace(/[\uD800-\uDFFF]/g, "�");
+	s = s.replace(/[\uD800-\uDFFF]/gu, "�");
 	// Normalize Unicode to NFC
 	try {
 		s = s.normalize("NFC");

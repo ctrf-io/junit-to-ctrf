@@ -1,8 +1,8 @@
-**Junit CTRF Test Reporter v0.2.2**
+**Junit CTRF Test Reporter v0.2.3**
 
 ***
 
-# Junit CTRF Test Reporter v0.2.2
+# Junit CTRF Test Reporter v0.2.3
 
 ## Interfaces
 
