@@ -688,16 +688,16 @@
 			"reason": "The reporter does not yet emit this optional CTRF 0.3.0 property."
 		},
 		"results.tests[].assertionFailures": {
-			"supported": false,
-			"reason": "The reporter does not yet emit this optional CTRF 0.3.0 property."
+			"supported": true,
+			"reason": "JUnit failure diagnostics are attached to the corresponding test attempt."
 		},
 		"results.tests[].assertionFailures[].message": {
-			"supported": false,
-			"reason": "The reporter does not yet emit this optional CTRF 0.3.0 property."
+			"supported": true,
+			"reason": "JUnit failure diagnostics are attached to the corresponding test attempt."
 		},
 		"results.tests[].assertionFailures[].trace": {
-			"supported": false,
-			"reason": "The reporter does not yet emit this optional CTRF 0.3.0 property."
+			"supported": true,
+			"reason": "JUnit failure diagnostics are attached to the corresponding test attempt."
 		},
 		"results.tests[].assertionFailures[].expected": {
 			"supported": false,
@@ -712,16 +712,16 @@
 			"reason": "The reporter does not yet emit this optional CTRF 0.3.0 property."
 		},
 		"results.tests[].retryAttempts[].assertionFailures": {
-			"supported": false,
-			"reason": "The reporter does not yet emit this optional CTRF 0.3.0 property."
+			"supported": true,
+			"reason": "JUnit failure diagnostics are attached to the corresponding test attempt."
 		},
 		"results.tests[].retryAttempts[].assertionFailures[].message": {
-			"supported": false,
-			"reason": "The reporter does not yet emit this optional CTRF 0.3.0 property."
+			"supported": true,
+			"reason": "JUnit failure diagnostics are attached to the corresponding test attempt."
 		},
 		"results.tests[].retryAttempts[].assertionFailures[].trace": {
-			"supported": false,
-			"reason": "The reporter does not yet emit this optional CTRF 0.3.0 property."
+			"supported": true,
+			"reason": "JUnit failure diagnostics are attached to the corresponding test attempt."
 		},
 		"results.tests[].retryAttempts[].assertionFailures[].expected": {
 			"supported": false,
@@ -846,8 +846,8 @@
 			"reason": "The reporter does not implement the optional diagnostic or CTRF derivation capability required for this scenario."
 		},
 		"assertion-failures-belong-to-attempt": {
-			"supported": false,
-			"reason": "The reporter does not implement the optional diagnostic or CTRF derivation capability required for this scenario."
+			"supported": true,
+			"reason": "JUnit failure diagnostics are attached to the corresponding test attempt."
 		},
 		"global-errors-belong-to-run": {
 			"supported": false,
