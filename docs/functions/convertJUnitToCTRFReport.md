@@ -1,4 +1,4 @@
-[**Junit CTRF Test Reporter v0.2.2**](../README.md)
+[**Junit CTRF Test Reporter v0.2.3**](../README.md)
 
 ***
 
