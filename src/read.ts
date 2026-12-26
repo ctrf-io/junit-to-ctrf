@@ -83,7 +83,7 @@ export async function parseJUnitReport(
 		if (suite.testcase) {
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			suite.testcase.forEach((testCase: any) => {
-				const { classname, file, lineno, name, time } = testCase.$;
+				const { classname, file, lineno, name, status, time } = testCase.$;
 
 				const hasFailure = testCase.failure !== undefined;
 				const failureTrace = hasFailure
@@ -107,7 +107,11 @@ export async function parseJUnitReport(
 					? testCase.error[0]?.$?.type || ""
 					: undefined;
 
-				const skipped = testCase.skipped !== undefined;
+				// GoogleTest and CTest only mark a disabled test with its status
+				const skipped =
+					testCase.skipped !== undefined ||
+					status === "disabled" ||
+					status === "notrun";
 
 				const flakyFailures = testCase.flakyFailure
 					? parseRetryAttempts(testCase.flakyFailure)
