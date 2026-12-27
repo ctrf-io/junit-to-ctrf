@@ -155,6 +155,47 @@ describe("JUnit diagnostic and extension regressions", () => {
 			await fs.rm(directory, { recursive: true, force: true });
 		}
 	});
+	it("reports tests that GoogleTest and CTest disabled as skipped", async () => {
+		const directory = await fs.mkdtemp(
+			path.join(os.tmpdir(), "junit-disabled-"),
+		);
+		try {
+			const file = path.join(directory, "input.xml");
+			await fs.writeFile(
+				file,
+				`<testsuites>
+					<testsuite name="Cart" tests="3" failures="0" disabled="1" skipped="1" errors="0">
+						<testcase name="AddsItem" status="run" result="completed" time="0." classname="Cart"/>
+						<testcase name="DISABLED_AppliesCoupon" status="notrun" result="suppressed" time="0." classname="Cart"/>
+						<testcase name="SkipsOnMac" status="run" result="skipped" time="0." classname="Cart"><skipped message="needs linux"/></testcase>
+					</testsuite>
+					<testsuite name="ctest" tests="3" failures="1" disabled="1" skipped="0">
+						<testcase name="ok" classname="ok" time="0.02" status="run"/>
+						<testcase name="bad" classname="bad" time="0.02" status="fail"><failure message="Failed"/></testcase>
+						<testcase name="off" classname="off" time="0" status="disabled"><system-out>Disabled</system-out></testcase>
+					</testsuite>
+				</testsuites>`,
+			);
+			const report = await convertJUnitToCTRFReport(file);
+			expect(
+				report?.results.tests.map(({ name, status }) => [name, status]),
+			).toEqual([
+				["AddsItem", "passed"],
+				["DISABLED_AppliesCoupon", "skipped"],
+				["SkipsOnMac", "skipped"],
+				["ok", "passed"],
+				["bad", "failed"],
+				["off", "skipped"],
+			]);
+			expect(report?.results.summary).toMatchObject({
+				passed: 2,
+				failed: 1,
+				skipped: 3,
+			});
+		} finally {
+			await fs.rm(directory, { recursive: true, force: true });
+		}
+	});
 	it.each(["failure", "error"])(
 		"preserves plain text and attributed %s bodies",
 		async (tag) => {
