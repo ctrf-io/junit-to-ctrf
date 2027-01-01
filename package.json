@@ -60,7 +60,7 @@
 		"fs-extra": "11.4.1",
 		"glob": "15.0.19",
 		"xml2js": "0.6.2",
-		"yargs": "18.2.0"
+		"yargs": "18.2.1"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
