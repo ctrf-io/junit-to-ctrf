@@ -1,4 +1,10 @@
+export interface JUnitFailure {
+	message?: string;
+	trace?: string;
+}
+
 export interface JUnitRetryAttempt {
+	failures?: JUnitFailure[];
 	message?: string;
 	type?: string;
 	trace?: string;
@@ -12,6 +18,7 @@ export interface JUnitTestCase {
 	name: string;
 	time: string;
 	hasFailure: boolean;
+	failures?: JUnitFailure[];
 	failureTrace: string | undefined;
 	failureMessage: string | undefined;
 	failureType: string | undefined;

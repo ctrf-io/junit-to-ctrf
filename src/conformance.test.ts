@@ -79,6 +79,45 @@ describe("CTRF 0.3.0 conversion", () => {
 			await fs.rm(directory, { recursive: true });
 		}
 	});
+	it("keeps assertion failures on the attempt that produced them", async () => {
+		const directory = await fs.mkdtemp(
+			path.join(os.tmpdir(), "junit-assertions-"),
+		);
+		try {
+			const file = path.join(directory, "report.xml");
+			await fs.writeFile(
+				file,
+				`<testsuite name="suite">
+				<testcase name="mixed"><failure message="first"/><failure>second</failure><failure/></testcase>
+				<testcase name="rerun"><failure message="initial"/><rerunError message="error"/><rerunFailure message="final"><stackTrace>trace</stackTrace></rerunFailure></testcase>
+				<testcase name="recovered"><flakyFailure message="old"/></testcase>
+				<testcase name="empty"><failure/></testcase>
+			</testsuite>`,
+			);
+			const report = await convertJUnitToCTRFReport(file);
+			const [mixed, rerun, recovered, empty] = report?.results.tests ?? [];
+			expect(mixed.message).toBe("first");
+			expect(mixed.assertionFailures).toEqual([
+				{ message: "first" },
+				{ trace: "second" },
+			]);
+			expect(rerun.retryAttempts?.[0].assertionFailures).toEqual([
+				{ message: "initial" },
+			]);
+			expect(rerun.retryAttempts?.[1]).not.toHaveProperty("assertionFailures");
+			expect(rerun.assertionFailures).toEqual([
+				{ message: "final", trace: "trace" },
+			]);
+			expect(recovered.retryAttempts?.[0].assertionFailures).toEqual([
+				{ message: "old" },
+			]);
+			expect(recovered).not.toHaveProperty("assertionFailures");
+			expect(empty).not.toHaveProperty("assertionFailures");
+			expect(() => validateStrict(report)).not.toThrow();
+		} finally {
+			await fs.rm(directory, { recursive: true });
+		}
+	});
 	it.each(["", "3abc", "1.5"])(
 		"rejects invalid buildNumber %s",
 		async (value) => {

@@ -239,6 +239,10 @@ export function expectedReport(scenario) {
 		};
 		for (const key of ["message", "trace", "stdout", "stderr"])
 			if (source[key] !== undefined) test[key] = source[key];
+		if (source.kind === "failure")
+			test.assertionFailures = [
+				{ message: source.message, trace: source.trace },
+			];
 		if (options.customIdentity)
 			test.testId = `source:${source.classname}:${source.name}`;
 		if (source.history) {
@@ -246,6 +250,13 @@ export function expectedReport(scenario) {
 			test.retryAttempts = source.history.map((earlier, index) => ({
 				attempt: index + 1,
 				status: "failed",
+				...(earlier.kind === "failure"
+					? {
+							assertionFailures: [
+								{ message: earlier.message, trace: earlier.trace },
+							],
+						}
+					: {}),
 				message: earlier.message,
 				trace: earlier.trace,
 				stdout: earlier.stdout,
